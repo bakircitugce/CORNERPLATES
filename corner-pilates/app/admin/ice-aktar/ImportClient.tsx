@@ -2,15 +2,16 @@
 
 import { useState } from "react";
 import * as XLSX from "xlsx";
+import { CredentialCard } from "@/components/Credentials";
 import { importData, type ImportResult } from "../actions";
 
 type Kind = "members" | "measurements" | "payments";
 
 const KINDS: { k: Kind; t: string; d: string; cols: string[]; sample: (string | number)[][] }[] = [
   {
-    k: "members", t: "1) Üyeler", d: "Önce üyeleri aktarın. Telefon zaten kayıtlıysa bilgileri güncellenir.",
-    cols: ["Ad Soyad", "Telefon", "Şifre", "Aylık Ücret", "Notlar"],
-    sample: [["Ayşe Yılmaz", "0532 111 22 33", "", 4500, "Bel fıtığı var"]],
+    k: "members", t: "1) Üyeler", d: "Önce üyeleri aktarın. Şifreler otomatik oluşur. Telefon zaten kayıtlıysa bilgileri güncellenir.",
+    cols: ["Ad Soyad", "Telefon", "Aylık Ücret", "Notlar"],
+    sample: [["Ayşe Yılmaz", "0532 111 22 33", 4500, "Bel fıtığı var"]],
   },
   {
     k: "measurements", t: "2) Vücut ölçüleri", d: "Üye telefon (yoksa ad soyad) ile eşleştirilir. Her satır bir ölçüm tarihi.",
@@ -106,6 +107,14 @@ export function ImportClient() {
         {result && (
           <div className={`rounded-xl p-3 text-sm ${result.errors.length ? "bg-amber-50" : "bg-sage/10"}`}>
             <div className="font-bold">✓ {result.ok} kayıt aktarıldı</div>
+            {!!result.creds?.length && (
+              <div className="mt-3 space-y-2">
+                <div className="font-semibold">Yeni üyelerin şifreleri otomatik oluşturuldu — WhatsApp’la gönderin (bir daha gösterilmez):</div>
+                <div className="grid gap-2 md:grid-cols-2">
+                  {result.creds.map((c) => <CredentialCard key={c.phone} compact {...c} />)}
+                </div>
+              </div>
+            )}
             {result.errors.length > 0 && (
               <>
                 <div className="mt-1 font-semibold text-amber-900">{result.errors.length} satır atlandı:</div>

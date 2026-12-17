@@ -17,14 +17,15 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           </div>
           <div>
             <label className="label" htmlFor="id">Telefon numarası</label>
-            <input id="id" name="id" className="input" inputMode="tel" autoComplete="username" placeholder="05xx xxx xx xx" required />
+            <input id="id" name="id" type="text" className="input" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" placeholder="05xx xxx xx xx" required />
+            <p className="mt-1 text-[11px] text-black/40">Yönetici: kullanıcı adı olarak <b>admin</b> yazın.</p>
           </div>
           <div>
             <label className="label" htmlFor="password">Şifre</label>
             <input id="password" name="password" type="password" className="input" autoComplete="current-password" required />
           </div>
           <Submit className="btn-primary w-full py-3">Giriş yap</Submit>
-          <p className="text-center text-xs text-black/45">Şifreni bilmiyorsan stüdyodan iste. Yönetici e-posta ile giriş yapar.</p>
+          <p className="text-center text-xs text-black/45">Şifreni bilmiyorsan stüdyodan iste.</p>
         </form>
       </div>
     </main>

@@ -4,7 +4,7 @@ import { CountUp, Tilt } from "@/components/fx";
 import { Flash, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { MAX_ABSENCES, MAX_MAKEUPS, dayRange, fmtDayLong, istanbulDate, monthKey, monthLabel, monthRange } from "@/lib/utils";
-import { deleteNotification, sendAnnouncement } from "./actions";
+import { changeMyPassword, deleteNotification, sendAnnouncement } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -210,6 +210,16 @@ export default async function Overview({ searchParams }: { searchParams: Promise
           </div>
         </form>
       </section>
+
+      <details className="card3d">
+        <summary className="cursor-pointer font-semibold">🔐 Yönetici şifremi değiştir <span className="text-xs font-normal text-black/45">(giriş: kullanıcı adı “admin”)</span></summary>
+        <form action={changeMyPassword} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <Back to={here} />
+          <input name="password" type="password" minLength={6} className="input" placeholder="Yeni şifre (en az 6 karakter)" required />
+          <input name="password2" type="password" minLength={6} className="input" placeholder="Yeni şifre tekrar" required />
+          <Submit className="btn-dark press">Değiştir</Submit>
+        </form>
+      </details>
     </div>
   );
 }

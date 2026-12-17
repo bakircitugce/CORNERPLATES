@@ -1,5 +1,6 @@
 "use server";
 
+import { randomInt } from "crypto";
 import { revalidatePath } from "next/cache";
 import { back, requireAdmin } from "@/lib/auth";
 import { clearFinanceCookie, financePin, isFinanceUnlocked, setFinanceCookie } from "@/lib/finance";
@@ -10,6 +11,11 @@ import {
 
 const s = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 const done = () => revalidatePath("/", "layout");
+
+/** Üyeler için 6 haneli rastgele şifre (telefonda kolay yazılır) */
+const genPassword = () => String(randomInt(100000, 1000000));
+
+export type Cred = { ok: true; id: string; name: string; phone: string; password: string } | { ok: false; error: string };
 
 // ======================= DERS SAATLERİ =======================
 
@@ -217,11 +223,50 @@ export async function createMember(fd: FormData) {
   const full_name = s(fd, "full_name");
   const phone = normalizePhone(s(fd, "phone"));
   if (!full_name || phone.length !== 10) back(fd.get("_back"), "err", "Ad soyad ve 10 haneli telefon gerekli (5xx...)");
-  const password = s(fd, "password") || phone.slice(-6);
+  const password = s(fd, "password") || genPassword();
   const { id, error } = await createMemberAccount(full_name, phone, password, parseNum(s(fd, "monthly_fee")));
   done();
   if (error) back(fd.get("_back"), "err", error);
   back(`/admin/uyeler/${id}`, "ok", `Üye eklendi. Giriş: telefon + şifre "${password}"`);
+}
+
+/** Yeni üye: şifre boşsa otomatik oluşturulur, sonuç ekranda gösterilir */
+export async function createMemberAuto(_prev: Cred | null, fd: FormData): Promise<Cred> {
+  await requireAdmin();
+  const full_name = s(fd, "full_name");
+  const phone = normalizePhone(s(fd, "phone"));
+  if (!full_name) return { ok: false, error: "Ad soyad girin" };
+  if (phone.length !== 10) return { ok: false, error: "Telefon 10 haneli olmalı (5xx xxx xx xx)" };
+  const typed = s(fd, "password");
+  if (typed && typed.length < 6) return { ok: false, error: "Şifre en az 6 karakter olmalı (boş bırakırsan otomatik oluşur)" };
+  const password = typed || genPassword();
+  const fee = fd.has("monthly_fee") && (await isFinanceUnlocked()) ? parseNum(s(fd, "monthly_fee")) : null;
+  const { id, error } = await createMemberAccount(full_name, phone, password, fee);
+  done();
+  if (error || !id) return { ok: false, error: error ?? "Üye oluşturulamadı" };
+  return { ok: true, id, name: full_name, phone, password };
+}
+
+/** Üyeye yeni rastgele şifre ata */
+export async function regeneratePassword(memberId: string): Promise<Cred> {
+  const { supabase } = await requireAdmin();
+  const { data: p } = await supabase.from("profiles").select("full_name, phone, role").eq("id", memberId).single();
+  if (!p || p.role === "admin") return { ok: false, error: "Üye bulunamadı" };
+  const password = genPassword();
+  const { error } = await createAdminClient().auth.admin.updateUserById(memberId, { password });
+  if (error) return { ok: false, error: error.message };
+  return { ok: true, id: memberId, name: p.full_name, phone: p.phone ?? "", password };
+}
+
+/** Yöneticinin kendi şifresini değiştirmesi */
+export async function changeMyPassword(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const pw = s(fd, "password");
+  if (pw.length < 6) back(fd.get("_back"), "err", "Şifre en az 6 karakter olmalı");
+  if (pw !== s(fd, "password2")) back(fd.get("_back"), "err", "Şifreler aynı değil");
+  const { error } = await supabase.auth.updateUser({ password: pw });
+  if (error) back(fd.get("_back"), "err", "Şifre değiştirilemedi: " + error.message);
+  back(fd.get("_back"), "ok", "Yönetici şifren değiştirildi");
 }
 
 export async function updateMember(fd: FormData) {
@@ -391,11 +436,12 @@ function mapRow(raw: Record<string, unknown>, fields: string[]) {
   return out;
 }
 
-export type ImportResult = { ok: number; errors: string[] };
+export type ImportResult = { ok: number; errors: string[]; creds?: { name: string; phone: string; password: string }[] };
 
 export async function importData(kind: "members" | "measurements" | "payments", rows: Record<string, unknown>[]): Promise<ImportResult> {
   const { supabase } = await requireAdmin();
   const errors: string[] = [];
+  const creds: { name: string; phone: string; password: string }[] = [];
   let ok = 0;
   if (rows.length > 3000) return { ok: 0, errors: ["Tek seferde en fazla 3000 satır"] };
 
@@ -425,11 +471,13 @@ export async function importData(kind: "members" | "measurements" | "payments", 
         ok++;
         continue;
       }
-      const pw = String(r.password ?? "").trim() || phone.slice(-6);
-      const res = await createMemberAccount(name, phone, pw.length >= 6 ? pw : phone.slice(-6), parseNum(r.monthly_fee));
+      const given = String(r.password ?? "").trim();
+      const pw = given.length >= 6 ? given : genPassword();
+      const res = await createMemberAccount(name, phone, pw, parseNum(r.monthly_fee));
       if (res.error) errors.push(`${line} (${name}): ${res.error}`);
       else {
         ok++;
+        creds.push({ name, phone, password: pw });
         byPhone.set(phone, res.id!);
         if (r.notes) await supabase.from("profiles").update({ notes: String(r.notes) }).eq("id", res.id!);
       }
@@ -477,7 +525,7 @@ export async function importData(kind: "members" | "measurements" | "payments", 
   }
 
   done();
-  return { ok, errors: errors.slice(0, 50) };
+  return { ok, errors: errors.slice(0, 50), creds };
 }
 
 export async function setFee(fd: FormData) {

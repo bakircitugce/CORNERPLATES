@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { Back } from "@/components/Back";
+import { NewMemberForm, ResetPwButton } from "@/components/Credentials";
 import { MeasureSheet } from "@/components/MeasureSheet";
 import { ModalShell } from "@/components/Modal";
 import { Flash, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { isFinanceUnlocked } from "@/lib/finance";
 import { MAX_ABSENCES, MAX_MAKEUPS, monthKey, monthRange, normKey, prettyPhone, tl } from "@/lib/utils";
-import { createMember, deleteMember } from "../actions";
+import { deleteMember } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 </div>
                 <div className="flex gap-1">
                   <Link href={withParam("olcum", m.id)} scroll={false} title="Ölçüm çizelgesi" className="grid h-9 w-9 place-items-center rounded-xl bg-sand transition hover:-translate-y-0.5 hover:bg-linen">📏</Link>
+                  <ResetPwButton memberId={m.id} name={m.full_name} />
                   <Link href={`/admin/uyeler/${m.id}`} title="Düzenle" className="grid h-9 w-9 place-items-center rounded-xl bg-sand transition hover:-translate-y-0.5 hover:bg-linen">✏️</Link>
                   <form action={deleteMember}>
                     <Back to={base} />
@@ -112,19 +114,8 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
 
       {/* YENİ ÜYE MODALI */}
       {sp.yeni && (
-        <ModalShell title="Yeni Üye" subtitle="Üye telefon numarası ve şifresiyle giriş yapar." closeHref={base} wide={false}>
-          <form action={createMember} className="space-y-3">
-            <Back to={base} />
-            <div><label className="label">Ad soyad</label><input name="full_name" className="input" required autoFocus /></div>
-            <div><label className="label">Telefon</label><input name="phone" className="input" inputMode="tel" placeholder="05xx xxx xx xx" required /></div>
-            <div><label className="label">Şifre</label><input name="password" className="input" placeholder="Boş bırakırsan: telefonun son 6 hanesi" /></div>
-            {fin ? (
-              <div><label className="label">Aylık ücret (₺) 🔒</label><input name="monthly_fee" className="input" inputMode="decimal" /></div>
-            ) : (
-              <p className="rounded-xl bg-sand px-3 py-2 text-xs text-black/55">🔒 Ücret bilgisi için Kazanç kilidini açın (sonra üye detayından da girebilirsin).</p>
-            )}
-            <Submit className="btn-dark press w-full py-3">Üyeyi ekle</Submit>
-          </form>
+        <ModalShell title="Yeni Üye" subtitle="Şifre otomatik oluşur, WhatsApp ile tek tuşla gönderirsin." closeHref={base} wide={false}>
+          <NewMemberForm fin={fin} closeHref={base} />
         </ModalShell>
       )}
 

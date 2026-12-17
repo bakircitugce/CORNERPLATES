@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Back } from "@/components/Back";
+import { ResetPwButton } from "@/components/Credentials";
 import { MeasureSheet } from "@/components/MeasureSheet";
 import { Flash, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
@@ -148,12 +149,24 @@ export default async function MemberDetail({ params, searchParams }: { params: P
       </section>
 
       <section className="grid gap-3 md:grid-cols-2">
-        <form action={resetPassword} className="card3d flex flex-wrap items-end gap-2">
-          <Back to={here} />
-          <input type="hidden" name="id" value={id} />
-          <div className="flex-1"><label className="label">Şifre sıfırla</label><input name="password" className="input" minLength={6} placeholder="Yeni şifre" required /></div>
-          <Submit className="btn-dark press">Sıfırla</Submit>
-        </form>
+        <div className="card3d space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-bold">🔑 Giriş şifresi</div>
+              <div className="text-sm text-black/55">Otomatik 6 haneli yeni şifre oluştur ve WhatsApp’la gönder</div>
+            </div>
+            <ResetPwButton memberId={id} name={m.full_name} label="Yeni şifre oluştur" className="btn-dark press" />
+          </div>
+          <details>
+            <summary className="cursor-pointer text-xs font-semibold text-black/45">Şifreyi elle belirle</summary>
+            <form action={resetPassword} className="mt-2 flex gap-2">
+              <Back to={here} />
+              <input type="hidden" name="id" value={id} />
+              <input name="password" className="input" minLength={6} placeholder="En az 6 karakter" required />
+              <Submit className="btn-ghost press">Kaydet</Submit>
+            </form>
+          </details>
+        </div>
         <form action={deleteMember} className="card3d flex items-center justify-between gap-2">
           <Back to={here} />
           <input type="hidden" name="id" value={id} />
