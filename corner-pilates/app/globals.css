@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #24211d;
+  --color-sand: #f6f1ea;
+  --color-linen: #ece4d8;
+  --color-clay: #a85d3f;
+  --color-clay-dark: #8b4a30;
+  --color-sage: #5f7356;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html { background: var(--color-sand); color: var(--color-ink); -webkit-tap-highlight-color: transparent; }
+
+@utility card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5 sm:p-5; }
+@utility btn { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-semibold transition active:scale-[.98] disabled:opacity-50 cursor-pointer; }
+@utility btn-primary { @apply btn bg-clay text-white hover:bg-clay-dark; }
+@utility btn-dark { @apply btn bg-ink text-white hover:bg-black; }
+@utility btn-ghost { @apply btn bg-linen text-ink hover:bg-[#e2d8c9]; }
+@utility btn-sm { @apply px-3 py-1.5 text-xs rounded-lg; }
+@utility input { @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-base outline-none focus:border-clay focus:ring-2 focus:ring-clay/20 sm:text-sm; }
+@utility label { @apply mb-1 block text-xs font-semibold uppercase tracking-wide text-black/55; }
+@utility badge { @apply inline-flex items-center rounded-full px-2 py-0.5 text-xs font-semibold; }
+@utility h1 { @apply text-2xl font-bold tracking-tight; }
+@utility h2 { @apply text-lg font-bold tracking-tight; }
+@utility muted { @apply text-sm text-black/55; }
+table.tbl { @apply w-full text-sm; }
+table.tbl th { @apply border-b border-black/10 px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-black/50; }
+table.tbl td { @apply border-b border-black/5 px-2 py-2 align-middle; }
+
+/* ================= 3D & ANİMASYON KATMANI ================= */
+body {
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #fff8ee 0%, transparent 60%),
+    radial-gradient(900px 500px at 110% 10%, #e9efe4 0%, transparent 55%),
+    var(--color-sand);
+}
+@utility card3d {
+  @apply rounded-3xl bg-white/90 p-5 ring-1 ring-black/5 backdrop-blur;
+  box-shadow: 0 1px 0 #fff inset, 0 2px 4px rgba(36,33,29,.04), 0 12px 28px -12px rgba(36,33,29,.18);
+  transform-style: preserve-3d;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), box-shadow .35s;
+}
+/* Basılınca içeri gömülen 3D butonlar */
+@utility press {
+  box-shadow: 0 3px 0 rgba(0,0,0,.18), 0 8px 18px -8px rgba(0,0,0,.35);
+  transform: translateY(0);
+  &:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.18), 0 3px 8px -4px rgba(0,0,0,.3); }
+}
+@utility btn-sage { @apply btn bg-sage text-white hover:brightness-110; }
+
+@keyframes rise { from { opacity: 0; transform: perspective(800px) translateY(18px) rotateX(14deg) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: perspective(900px) rotateX(10deg) translateY(30px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fadein { from { opacity: 0 } to { opacity: 1 } }
+@keyframes warnpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(220,38,38,.35); } 50% { box-shadow: 0 0 0 8px rgba(220,38,38,0); } }
+@keyframes floaty { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+@keyframes growbar { from { transform: scaleY(0) } to { transform: scaleY(1) } }
+@keyframes shimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+
+.reveal { animation: rise .6s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.warn-pulse { animation: warnpulse 1.8s ease-in-out infinite; }
+.floaty { animation: floaty 3s ease-in-out infinite; }
+.modal-backdrop { animation: fadein .2s both; }
+.modal-panel { animation: pop .45s cubic-bezier(.2,.9,.25,1.1) both; }
+.bar3d { transform-origin: bottom; animation: growbar .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.shine { background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 50%, transparent 70%); background-size: 200% 100%; animation: shimmer 2.8s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* 3D beden modeli etiketleri */
+.b3d-label { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; display: flex; flex-direction: column; align-items: flex-start;
+  padding: 4px 9px; border-radius: 10px; background: rgba(255,255,255,.88); backdrop-filter: blur(6px); box-shadow: 0 6px 16px -6px rgba(0,0,0,.35); font-size: 11px; line-height: 1.15; transition: opacity .2s; }
+.b3d-label span { color: rgba(0,0,0,.55); font-weight: 600; }
+.b3d-label b { font-size: 13px; color: #24211d; }
+.b3d-label b.down { color: #5f7356; }
+.b3d-label b.up { color: #a85d3f; }
+.b3d-label.compact { flex-direction: row; gap: 4px; align-items: baseline; padding: 2px 7px; border-radius: 8px; font-size: 10px; }
+.b3d-label.compact b { font-size: 11px; }
