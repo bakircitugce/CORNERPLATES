@@ -58,11 +58,11 @@ export function Body3D({ before, after, tRef, height = 165, className = "" }: { 
     scene.add(rim);
 
     // Zemin: kaide + yumuşak gölge
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.06, 64), new THREE.MeshStandardMaterial({ color: 0x24211d, roughness: 0.4, metalness: 0.2 }));
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.68, 0.06, 64), new THREE.MeshStandardMaterial({ color: 0x1f1b2e, roughness: 0.4, metalness: 0.2 }));
     pedestal.position.y = -0.03;
     pedestal.receiveShadow = true;
     scene.add(pedestal);
-    const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.008, 8, 96), new THREE.MeshBasicMaterial({ color: 0xa85d3f }));
+    const glowRing = new THREE.Mesh(new THREE.TorusGeometry(0.64, 0.008, 8, 96), new THREE.MeshBasicMaterial({ color: 0xff5a5f }));
     glowRing.rotation.x = Math.PI / 2;
     glowRing.position.y = 0.002;
     scene.add(glowRing);
@@ -72,9 +72,9 @@ export function Body3D({ before, after, tRef, height = 165, className = "" }: { 
     root.scale.setScalar(S);
     scene.add(root);
 
-    const skin = new THREE.MeshPhysicalMaterial({ color: 0xead6c3, roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.6, sheenColor: new THREE.Color(0xffe1cc) });
-    const ghostMat = new THREE.MeshBasicMaterial({ color: 0xe7a07e, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.BackSide });
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0xa85d3f, emissive: 0xa85d3f, emissiveIntensity: 0.9, roughness: 0.3 });
+    const skin = new THREE.MeshPhysicalMaterial({ color: 0xf6ddd3, roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.4, sheen: 0.6, sheenColor: new THREE.Color(0xffe1cc) });
+    const ghostMat = new THREE.MeshBasicMaterial({ color: 0xff8a8d, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.BackSide });
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0xff5a5f, emissive: 0xff5a5f, emissiveIntensity: 0.9, roughness: 0.3 });
 
     const val = (b: Body, k: Key) => (b[k] ?? before[k] ?? after[k] ?? DEF[k]) as number;
     // gösterim yarıçapı (m): çevre/2π, değişim EXAG kat

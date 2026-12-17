@@ -6,7 +6,7 @@ import { adminAddBooking } from "@/app/admin/actions";
 import { Submit } from "./ui";
 
 type S = { id: string; label: string; booked: number; capacity: number; is_open: boolean };
-type M = { id: string; full_name: string; makeups: number };
+type M = { id: string; full_name: string; makeups: number; credit: number | null };
 
 export function AssignPanel({ day, slots, members, back, maxMakeups }: { day: string; slots: S[]; members: M[]; back: string; maxMakeups: number }) {
   const router = useRouter();
@@ -25,7 +25,9 @@ export function AssignPanel({ day, slots, members, back, maxMakeups }: { day: st
             <option value="" disabled>Üye seçin</option>
             {members.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.full_name}{m.makeups >= maxMakeups ? `  ⚠ telafi ${m.makeups}/${maxMakeups}` : m.makeups ? `  · telafi ${m.makeups}/${maxMakeups}` : ""}
+                {m.full_name}
+                {m.credit !== null ? (m.credit <= 0 ? "  ⚠ paket bitti" : `  · ${m.credit} ders`) : ""}
+                {m.makeups >= maxMakeups ? `  ⚠ telafi ${m.makeups}/${maxMakeups}` : m.makeups ? `  · telafi ${m.makeups}/${maxMakeups}` : ""}
               </option>
             ))}
           </select>
@@ -52,6 +54,11 @@ export function AssignPanel({ day, slots, members, back, maxMakeups }: { day: st
         </label>
         <Submit className="btn-sage press px-6 py-3">＋ Ata</Submit>
       </div>
+      {sel && sel.credit !== null && sel.credit <= 0 && (
+        <p className="warn-pulse mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
+          ⚠ {sel.full_name} için ders paketi bitti. Atayabilirsin ama önce Üyeler'den yeni paket eklemeyi unutma.
+        </p>
+      )}
       {makeup && sel && sel.makeups >= maxMakeups && (
         <p className="warn-pulse mt-3 rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">
           ⚠ {sel.full_name} bu ay telafi hakkını doldurdu ({sel.makeups}/{maxMakeups}). Yine de atayabilirsin.

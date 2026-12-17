@@ -4,13 +4,14 @@ import { login } from "./actions";
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
   const { err } = await searchParams;
   return (
-    <main className="flex min-h-dvh items-center justify-center p-4">
+    <main className="relative flex min-h-dvh items-center justify-center overflow-hidden p-4">
+      <div className="hero-band absolute inset-x-0 top-0 h-[46%] rounded-b-[3rem]" />
       <Flash err={err} />
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex justify-center">
-          <Logo />
+        <div className="relative mb-8 flex justify-center">
+          <Logo light />
         </div>
-        <form action={login} className="card space-y-4">
+        <form action={login} className="card relative space-y-4 shadow-[0_24px_50px_-20px_rgba(255,90,95,.45)]">
           <div>
             <h1 className="h1">Hoş geldin</h1>
             <p className="muted">Derslerini, devamsızlığını ve gelişimini buradan takip et.</p>

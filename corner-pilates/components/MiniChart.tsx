@@ -30,9 +30,9 @@ export function MiniChart({ points, label, unit }: { points: { x: string; y: num
         {last} <span className="text-sm font-medium text-black/50">{unit}</span>
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-20 w-full" preserveAspectRatio="none">
-        <path d={d} fill="none" stroke="#a85d3f" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={d} fill="none" stroke="#FF5A5F" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {xy.map(([x, y], i) => (
-          <circle key={i} cx={x} cy={y} r="3" fill="#a85d3f">
+          <circle key={i} cx={x} cy={y} r="3" fill="#FF5A5F">
             <title>{`${points[i].x}: ${points[i].y} ${unit}`}</title>
           </circle>
         ))}

@@ -6,6 +6,7 @@ import { ModalShell } from "@/components/Modal";
 import { Flash, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { isFinanceUnlocked } from "@/lib/finance";
+import { LOW_CREDIT, creditText, creditTone, loadBalances } from "@/lib/credits";
 import { MAX_ABSENCES, MAX_MAKEUPS, monthKey, monthRange, normKey, prettyPhone, tl } from "@/lib/utils";
 import { deleteMember } from "../actions";
 
@@ -26,6 +27,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
     fin ? supabase.from("payments").select("member_id, amount").eq("period", mk) : Promise.resolve({ data: [] as any[] }),
     supabase.from("measurements").select("member_id"),
   ]);
+  const bals = await loadBalances(supabase);
   const abs = new Map<string, number>(), pres = new Map<string, number>(), mku = new Map<string, number>(), paid = new Map<string, number>(), mc = new Map<string, number>();
   const inc = (m: Map<string, number>, k: string, v = 1) => m.set(k, (m.get(k) ?? 0) + v);
   for (const b of (aRes.data ?? []) as any[]) {
@@ -41,6 +43,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
   if (q) list = list.filter((m) => normKey(m.full_name).includes(q) || (m.phone ?? "").includes(q));
   if (sp.filtre === "devamsizlik") list = list.filter((m) => (abs.get(m.id) ?? 0) >= MAX_ABSENCES);
   if (sp.filtre === "telafi") list = list.filter((m) => (mku.get(m.id) ?? 0) >= MAX_MAKEUPS);
+  if (sp.filtre === "paket") list = list.filter((m) => m.active && (bals.get(m.id)?.remaining ?? 0) <= LOW_CREDIT);
   if (sp.filtre === "pasif") list = list.filter((m) => !m.active);
 
   const qs = new URLSearchParams(Object.entries({ q: sp.q, filtre: sp.filtre }).filter(([, v]) => v) as any).toString();
@@ -68,6 +71,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           <option value="">Tümü</option>
           <option value="devamsizlik">Devamsızlık sınırında / aşan</option>
           <option value="telafi">Telafi hakkı dolan</option>
+          <option value="paket">Paketi biten / az kalan</option>
           <option value="pasif">Pasif üyeler</option>
         </select>
         <button className="btn-ghost press">Filtrele</button>
@@ -81,7 +85,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
           return (
             <div key={m.id} className={`card3d reveal group ${m.active ? "" : "opacity-60"}`} style={{ ["--i" as any]: i % 12 }}>
               <div className="flex items-start gap-3">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-clay to-clay-dark text-lg font-black text-white shadow-[0_4px_0_#6f3a25,0_10px_20px_-8px_rgba(0,0,0,.4)] transition group-hover:-translate-y-0.5">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-clay to-clay-dark text-lg font-black text-white shadow-[0_4px_0_#C2363C,0_10px_20px_-8px_rgba(0,0,0,.4)] transition group-hover:-translate-y-0.5">
                   {initials}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -100,6 +104,7 @@ export default async function MembersPage({ searchParams }: { searchParams: Prom
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
+                <span className={`badge px-2.5 py-1 ${creditTone(bals.get(m.id))}`}>🎟 {creditText(bals.get(m.id))}</span>
                 <span className="badge bg-sage/10 px-2.5 py-1 text-sage">Bu ay {pres.get(m.id) ?? 0} ders</span>
                 <span className={`badge px-2.5 py-1 ${a > MAX_ABSENCES ? "bg-red-100 text-red-700" : a === MAX_ABSENCES ? "bg-red-50 text-red-600" : a ? "bg-amber-100 text-amber-800" : "bg-sage/10 text-sage"}`}>Devamsızlık {a}/{MAX_ABSENCES}</span>
                 <span className={`badge px-2.5 py-1 ${t >= MAX_MAKEUPS ? "bg-amber-200 text-amber-900" : "bg-black/5 text-black/60"}`}>Telafi {t}/{MAX_MAKEUPS}</span>

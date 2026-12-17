@@ -10,8 +10,8 @@ type Kind = "members" | "measurements" | "payments";
 const KINDS: { k: Kind; t: string; d: string; cols: string[]; sample: (string | number)[][] }[] = [
   {
     k: "members", t: "1) Üyeler", d: "Önce üyeleri aktarın. Şifreler otomatik oluşur. Telefon zaten kayıtlıysa bilgileri güncellenir.",
-    cols: ["Ad Soyad", "Telefon", "Aylık Ücret", "Notlar"],
-    sample: [["Ayşe Yılmaz", "0532 111 22 33", 4500, "Bel fıtığı var"]],
+    cols: ["Ad Soyad", "Telefon", "Ders Sayısı", "Aylık Ücret", "Notlar"],
+    sample: [["Ayşe Yılmaz", "0532 111 22 33", 8, 4500, "Bel fıtığı var"]],
   },
   {
     k: "measurements", t: "2) Vücut ölçüleri", d: "Üye telefon (yoksa ad soyad) ile eşleştirilir. Her satır bir ölçüm tarihi.",

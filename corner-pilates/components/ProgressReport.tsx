@@ -57,7 +57,7 @@ export function ProgressReport({ name, height, startDate, measurements }: { name
   const firstName = name.split(" ")[0];
 
   return (
-    <div className="min-h-dvh bg-[#14120f] text-white">
+    <div className="min-h-dvh bg-[#1F1B2E] text-white">
       {/* HERO + 3D */}
       <section className="relative mx-auto max-w-6xl px-4 pt-6 pb-4 sm:pt-10">
         <div className="pointer-events-none absolute -top-20 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-clay/30 blur-[120px]" />
@@ -69,7 +69,7 @@ export function ProgressReport({ name, height, startDate, measurements }: { name
           <div className="text-right text-xs text-white/50">{fmtD(first.measured_at)} → {fmtD(last.measured_at)}</div>
         </div>
         <h1 className="reveal relative mt-6 text-4xl font-black tracking-tight sm:text-6xl">
-          {firstName}’ın <span className="bg-gradient-to-r from-[#e7a07e] to-clay bg-clip-text text-transparent">dönüşümü</span>
+          {firstName}’ın <span className="bg-gradient-to-r from-[#FF8A8D] to-clay bg-clip-text text-transparent">dönüşümü</span>
         </h1>
         <p className="reveal relative mt-2 max-w-xl text-white/60" style={{ ["--i" as any]: 1 }}>
           {days} günde{totalCm < 0 ? <> toplam <b className="text-white">{Math.abs(totalCm).toFixed(1).replace(".", ",")} cm</b> inceldin</> : " gelişimin"}
@@ -77,7 +77,7 @@ export function ProgressReport({ name, height, startDate, measurements }: { name
         </p>
 
         <div className="relative mt-6 grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-          <div className="reveal relative h-[460px] overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#2b2621] to-[#191612] ring-1 ring-white/10 sm:h-[560px]" style={{ ["--i" as any]: 2 }}>
+          <div className="reveal relative h-[460px] overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#2A2440] to-[#17142A] ring-1 ring-white/10 sm:h-[560px]" style={{ ["--i" as any]: 2 }}>
             <Body3D before={before} after={after} tRef={tRef} height={height ?? 165} className="h-full w-full" />
             <div className="absolute left-4 top-4 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold backdrop-blur">
               {t < 0.02 ? "ÖNCE" : t > 0.98 ? "ŞİMDİ" : "Dönüşüyor…"} · {fmtD(t < 0.5 ? first.measured_at : last.measured_at)}
@@ -87,12 +87,12 @@ export function ProgressReport({ name, height, startDate, measurements }: { name
             <div className="absolute inset-x-3 bottom-3 rounded-2xl bg-black/45 p-3 backdrop-blur-md">
               <div className="flex items-center gap-3">
                 <button onClick={() => animateTo(tRef.current > 0.5 ? 0 : 1)} disabled={playing}
-                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-clay text-lg shadow-[0_4px_0_#6f3a25] transition active:translate-y-1 active:shadow-none disabled:opacity-60">
+                  className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-clay text-lg shadow-[0_4px_0_#C2363C] transition active:translate-y-1 active:shadow-none disabled:opacity-60">
                   {tRef.current > 0.5 ? "↺" : "▶"}
                 </button>
                 <div className="flex-1">
                   <input type="range" min={0} max={1000} value={Math.round(t * 1000)} onChange={(e) => { tRef.current = +e.target.value / 1000; setT(tRef.current); }}
-                    className="w-full accent-[#a85d3f]" aria-label="Önce / Şimdi" />
+                    className="w-full accent-[#FF5A5F]" aria-label="Önce / Şimdi" />
                   <div className="flex justify-between text-[10px] font-semibold text-white/50"><span>ÖNCE</span><span>ŞİMDİ</span></div>
                 </div>
               </div>
@@ -116,13 +116,13 @@ export function ProgressReport({ name, height, startDate, measurements }: { name
                       <span className="text-white/70">{r.label}</span>
                       <span className="tabular-nums">
                         <span className="text-white/40">{r.a} → </span>{r.b}{" "}
-                        <b className={(r.d ?? 0) < 0 ? "text-[#9cc28d]" : (r.d ?? 0) > 0 ? "text-[#e7a07e]" : "text-white/50"}>
+                        <b className={(r.d ?? 0) < 0 ? "text-[#5EEAD4]" : (r.d ?? 0) > 0 ? "text-[#FF8A8D]" : "text-white/50"}>
                           {(r.d ?? 0) > 0 ? "+" : ""}{r.d} {r.unit}
                         </b>
                       </span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-white/10">
-                      <div className={`h-full rounded-full ${(r.d ?? 0) <= 0 ? "bg-[#9cc28d]" : "bg-[#e7a07e]"}`} style={{ width: `${pct * t}%`, transition: "width .15s linear" }} />
+                      <div className={`h-full rounded-full ${(r.d ?? 0) <= 0 ? "bg-[#5EEAD4]" : "bg-[#FF8A8D]"}`} style={{ width: `${pct * t}%`, transition: "width .15s linear" }} />
                     </div>
                   </div>
                 );
@@ -161,7 +161,7 @@ function Stat({ label, value, unit, i, big }: { label: string; value: number | n
   return (
     <div className="reveal rounded-3xl bg-white/5 p-4 ring-1 ring-white/10" style={{ ["--i" as any]: i }}>
       <div className="text-xs font-semibold uppercase tracking-wide text-white/50">{label}</div>
-      <div className={`${big ? "text-3xl sm:text-4xl" : "text-2xl"} mt-1 whitespace-nowrap font-black tabular-nums ${good ? "text-[#9cc28d]" : value ? "text-[#e7a07e]" : ""}`}>
+      <div className={`${big ? "text-3xl sm:text-4xl" : "text-2xl"} mt-1 whitespace-nowrap font-black tabular-nums ${good ? "text-[#5EEAD4]" : value ? "text-[#FF8A8D]" : ""}`}>
         {value == null ? "—" : <CountUp to={value} decimals={1} prefix={value > 0 ? "+" : ""} suffix={` ${unit}`} duration={2200} />}
       </div>
     </div>

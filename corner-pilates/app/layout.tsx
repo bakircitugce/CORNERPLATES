@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: "Ders rezervasyonu, yoklama ve gelişim takibi",
   appleWebApp: { capable: true, title: "CORNER", statusBarStyle: "default" },
 };
-export const viewport: Viewport = { themeColor: "#24211d", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#FF5A5F", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

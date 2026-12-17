@@ -108,8 +108,8 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                   style={{
                     ["--i" as any]: i,
                     height: `${h}%`,
-                    background: isCur ? "linear-gradient(180deg,#c47452,#8b4a30)" : "linear-gradient(180deg,#7d9273,#4d5f46)",
-                    boxShadow: `6px 0 0 ${isCur ? "#6f3a25" : "#3c4a37"}, 0 -6px 0 ${isCur ? "#d99272" : "#9db394"}, 0 12px 24px -10px rgba(0,0,0,.35)`,
+                    background: isCur ? "linear-gradient(180deg,#FF7A7E,#E5484D)" : "linear-gradient(180deg,#2DD4BF,#0D9488)",
+                    boxShadow: `6px 0 0 ${isCur ? "#C2363C" : "#0B6E63"}, 0 -6px 0 ${isCur ? "#FFB3B5" : "#99F6E4"}, 0 12px 24px -10px rgba(0,0,0,.35)`,
                     transform: "rotateX(8deg)",
                   }} />
                 <div className={`mt-2 text-[10px] font-semibold capitalize ${isCur ? "text-clay" : "text-black/45"}`}>{monthLabel(k).split(" ")[0].slice(0, 3)}</div>

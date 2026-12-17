@@ -59,6 +59,7 @@ export function NewMemberForm({ fin, closeHref }: { fin: boolean; closeHref: str
       {state && !state.ok && <div className="rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-red-700">{state.error}</div>}
       <div><label className="label">Ad soyad</label><input name="full_name" className="input" required autoFocus /></div>
       <div><label className="label">Telefon</label><input name="phone" className="input" inputMode="tel" placeholder="05xx xxx xx xx" required /></div>
+      <div><label className="label">Ders paketi (kaç ders aldı?)</label><input name="lessons" className="input" inputMode="numeric" defaultValue="8" placeholder="örn. 8" /></div>
       <div>
         <label className="label">Şifre</label>
         <input name="password" className="input" placeholder="Boş bırak → otomatik 6 haneli şifre" />

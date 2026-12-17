@@ -4,6 +4,7 @@ import { Back } from "@/components/Back";
 import { GapMessage } from "@/components/GapMessage";
 import { Flash, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
+import { LOW_CREDIT, loadBalances } from "@/lib/credits";
 import {
   MAX_ABSENCES, MAX_MAKEUPS, addDays, dayRange, fmtDayLong, fmtTime, istanbulDate, monthRange,
 } from "@/lib/utils";
@@ -53,7 +54,8 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
     if (b.attendance === "absent") abs.set(b.member_id, (abs.get(b.member_id) ?? 0) + 1);
     if (b.is_makeup && b.status === "booked") mk.set(b.member_id, (mk.get(b.member_id) ?? 0) + 1);
   }
-  const members = (membersRes.data ?? []).map((m) => ({ ...m, makeups: mk.get(m.id) ?? 0 }));
+  const bals = await loadBalances(supabase);
+  const members = (membersRes.data ?? []).map((m) => ({ ...m, makeups: mk.get(m.id) ?? 0, credit: bals.get(m.id)?.remaining ?? null }));
   const endTime = (iso: string, min: number) => fmtTime(new Date(new Date(iso).getTime() + min * 60000).toISOString());
   const assignSlots = slots.map((s) => ({
     id: s.id,
@@ -108,7 +110,7 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
               {/* doluluk çubukları */}
               <div className="my-3 flex gap-1.5">
                 {Array.from({ length: s.capacity }).map((_, k) => (
-                  <span key={k} className={`h-2 flex-1 rounded-full transition-all ${k < booked.length ? "bg-clay shadow-[0_2px_0_#8b4a30]" : "bg-black/10"}`} />
+                  <span key={k} className={`h-2 flex-1 rounded-full transition-all ${k < booked.length ? "bg-clay shadow-[0_2px_0_#E5484D]" : "bg-black/10"}`} />
                 ))}
               </div>
 
@@ -125,7 +127,12 @@ export default async function SessionsPage({ searchParams }: { searchParams: Pro
                             {b.is_makeup && <span className="badge ml-1.5 bg-clay/15 text-clay">telafi</span>}
                             {(abs.get(b.member_id) ?? 0) >= MAX_ABSENCES && <span className="badge ml-1 bg-red-100 text-red-700">{abs.get(b.member_id)} devamsız</span>}
                           </span>
-                          <span className={`badge px-3 py-1 ${cc}`}>{ct}</span>
+                          <span className="flex items-center gap-1.5">
+                            {bals.get(b.member_id) && (
+                              <span title="Kalan ders" className={`badge px-2 py-1 ${bals.get(b.member_id)!.remaining <= 0 ? "bg-red-100 text-red-700" : bals.get(b.member_id)!.remaining <= LOW_CREDIT ? "bg-amber-100 text-amber-800" : "bg-white text-black/60 ring-1 ring-black/10"}`}>🎟 {bals.get(b.member_id)!.remaining}</span>
+                            )}
+                            <span className={`badge px-3 py-1 ${cc}`}>{ct}</span>
+                          </span>
                         </summary>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {ATT_BTNS.map((x) => (

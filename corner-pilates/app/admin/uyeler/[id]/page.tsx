@@ -6,8 +6,9 @@ import { MeasureSheet } from "@/components/MeasureSheet";
 import { Flash, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
 import { isFinanceUnlocked } from "@/lib/finance";
+import { LOW_CREDIT, loadBalances } from "@/lib/credits";
 import { MAX_ABSENCES, MAX_MAKEUPS, fmtDate, fmtDayLong, fmtTime, istanbulDate, monthKey, monthLabel, prettyPhone, tl } from "@/lib/utils";
-import { addPayment, deleteMember, deletePayment, resetPassword, unlockFinance, updateMember } from "../../actions";
+import { addPackage, addPayment, deleteMember, deletePackage, deletePayment, resetPassword, unlockFinance, updateMember } from "../../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -32,6 +33,11 @@ export default async function MemberDetail({ params, searchParams }: { params: P
   ]);
   const m = pRes.data as any;
   if (!m) notFound();
+  const [{ data: pkgs }, bals] = await Promise.all([
+    supabase.from("lesson_packages").select("*").eq("member_id", id).order("starts_on", { ascending: false }),
+    loadBalances(supabase, [id]),
+  ]);
+  const bal = bals.get(id);
   const bookings = ((bRes.data ?? []) as any[]).sort((a, b) => b.class_slots.starts_at.localeCompare(a.class_slots.starts_at));
   const pays = (payRes.data ?? []) as any[];
 
@@ -100,6 +106,47 @@ export default async function MemberDetail({ params, searchParams }: { params: P
           </ul>
         </div>
       </div>
+
+      {/* DERS PAKETİ */}
+      <section className="card3d reveal">
+        <div className="grid gap-4 md:grid-cols-[auto_1fr] md:items-center">
+          <div className={`grid h-36 w-36 place-items-center rounded-[2rem] text-center shadow-[inset_0_-6px_0_rgba(0,0,0,.08)] ${!bal ? "bg-black/5" : bal.remaining <= 0 ? "bg-red-100 text-red-700" : bal.remaining <= LOW_CREDIT ? "bg-amber-100 text-amber-800" : "bg-sage/15 text-sage"}`}>
+            <div>
+              <div className="text-6xl font-black leading-none">{bal ? Math.max(0, bal.remaining) : "—"}</div>
+              <div className="mt-1 text-xs font-bold uppercase tracking-wide">kalan ders</div>
+            </div>
+          </div>
+          <div>
+            <h2 className="h2">🎟 Ders paketi</h2>
+            {bal ? (
+              <p className="muted">Toplam {bal.total} ders · {bal.used} derse geldi · {bal.booked} ileri tarihli rezervasyon{bal.remaining <= 0 ? " · Paket bitti, yeni paket ekleyin" : ""}</p>
+            ) : (
+              <p className="muted">Henüz paket yok. Aşağıdan örneğin 8 derslik paket tanımlayın.</p>
+            )}
+            <p className="mt-1 text-xs text-black/45">Yoklamada “Geldi” işaretlenen her ders paketten 1 düşer. “Gelmedi” düşmez, devamsızlık olarak sayılır.</p>
+            <form action={addPackage} className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl bg-sand p-3">
+              <Back to={here} />
+              <input type="hidden" name="member_id" value={id} />
+              <div><label className="label">Ders sayısı</label><input name="lessons" inputMode="numeric" defaultValue="8" className="input w-24" required /></div>
+              <div><label className="label">Başlangıç</label><input type="date" name="starts_on" defaultValue={istanbulDate()} className="input" /></div>
+              <div className="min-w-40 flex-1"><label className="label">Not</label><input name="note" className="input" placeholder="örn. Ocak paketi" /></div>
+              <Submit className="btn-sage press">＋ Paket ekle</Submit>
+            </form>
+            {!!pkgs?.length && (
+              <ul className="mt-2 flex flex-wrap gap-2">
+                {pkgs.map((p: any) => (
+                  <li key={p.id} className="flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm ring-1 ring-black/10">
+                    <b>{p.lessons} ders</b><span className="text-black/50">{fmtDate(p.starts_on)}{p.note ? ` · ${p.note}` : ""}</span>
+                    <form action={deletePackage}><Back to={here} /><input type="hidden" name="id" value={p.id} />
+                      <Submit className="text-xs text-black/35 hover:text-red-600" confirm="Bu paket silinsin mi?">✕</Submit>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
 
       <section className="card3d reveal">
         <h2 className="mb-4 text-2xl font-bold">📏 Ölçüm Çizelgesi</h2>

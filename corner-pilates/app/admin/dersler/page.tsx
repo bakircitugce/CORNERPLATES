@@ -18,7 +18,7 @@ export default async function SlotsPage({ searchParams }: { searchParams: Promis
 
   const { data } = await supabase
     .from("class_slots")
-    .select("id, starts_at, duration_min, capacity, is_open, title, bookings(status)")
+    .select("id, starts_at, duration_min, capacity, is_open, title, bookings(status, profiles(full_name))")
     .gte("starts_at", `${from}T00:00:00+03:00`)
     .lt("starts_at", `${to}T00:00:00+03:00`)
     .order("starts_at");
@@ -122,6 +122,7 @@ export default async function SlotsPage({ searchParams }: { searchParams: Promis
                       <summary className="cursor-pointer">
                         <span className="text-lg font-black">{istanbulTime(s.starts_at)}</span>
                         <span className="ml-2 text-sm text-black/55">{s.title} · {n}/{s.capacity} kişi</span>
+                        {n > 0 && <span className="ml-2 text-xs text-black/45">({(s.bookings ?? []).filter((b: any) => b.status === "booked").map((b: any) => b.profiles?.full_name?.split(" ")[0]).join(", ")})</span>}
                       </summary>
                       <form action={updateSlot} className="mt-2 grid grid-cols-2 gap-2 rounded-xl bg-sand p-2 sm:grid-cols-6">
                         <Back to={here} />

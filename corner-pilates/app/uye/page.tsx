@@ -52,6 +52,9 @@ export default async function MemberPage({ searchParams }: { searchParams: Promi
       .limit(10),
   ]);
 
+  const { data: balRows } = await supabase.rpc("lesson_balance", { p_member: user.id });
+  const bal = (balRows as any[] | null)?.[0];
+  const hasPkg = bal && bal.total > 0;
   const slots = (slotsRes.data ?? []) as Slot[];
   const mine = slots.filter((s) => s.my_booking_id);
   const absences = absRes.data?.length ?? 0;
@@ -75,21 +78,34 @@ export default async function MemberPage({ searchParams }: { searchParams: Promi
   return (
     <main className="mx-auto max-w-2xl space-y-4 p-4 pb-16">
       <Flash ok={ok} err={err} />
-      <header className="flex items-center justify-between">
-        <Logo small />
-        <form action={logout}>
-          <button className="btn-ghost btn-sm">Çıkış</button>
-        </form>
-      </header>
-
-      <section>
-        <h1 className="h1">Merhaba {profile.full_name.split(" ")[0]} 👋</h1>
+      <div className="hero-band -mx-4 -mt-4 rounded-b-[2rem] px-5 pb-16 pt-5 shadow-[0_12px_30px_-14px_rgba(255,90,95,.6)]">
+        <header className="flex items-center justify-between">
+          <Logo small light />
+          <form action={logout}>
+            <button className="btn btn-sm press bg-white/20 text-white hover:bg-white/30">Çıkış</button>
+          </form>
+        </header>
+        <h1 className="mt-5 text-3xl font-black tracking-tight">Merhaba {profile.full_name.split(" ")[0]} 👋</h1>
         {!profile.active && (
-          <p className="mt-2 rounded-xl bg-amber-100 p-3 text-sm text-amber-900">
+          <p className="mt-2 rounded-xl bg-white/90 p-3 text-sm text-amber-900">
             Üyeliğin şu an pasif görünüyor. Yeni rezervasyon için stüdyo ile iletişime geç.
           </p>
         )}
-      </section>
+      </div>
+
+      <div className="relative -mt-12 space-y-4">
+      {hasPkg && (
+        <section className={`card flex items-center gap-4 ${bal.remaining <= 0 ? "ring-2 ring-red-300" : ""}`}>
+          <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(${bal.remaining <= 0 ? "#DC2626" : bal.remaining <= 2 ? "#F59E0B" : "#14B8A6"} 0 ${Math.max(0, Math.min(1, bal.remaining / Math.max(1, bal.total))) * 100}%, #F3E6E1 0)` }}>
+            <div className={`grid h-[62px] w-[62px] place-items-center rounded-full bg-white text-3xl font-black ${bal.remaining <= 0 ? "text-red-600" : bal.remaining <= 2 ? "text-amber-600" : "text-sage"}`}>{Math.max(0, bal.remaining)}</div>
+          </div>
+          <div>
+            <div className="label">Kalan ders hakkın</div>
+            <div className="font-bold">{bal.total} derslik paketinden {bal.used} derse geldin</div>
+            <div className="text-xs text-black/50">{bal.remaining <= 0 ? "Paketin bitti, yeni paket için stüdyoyla konuş." : bal.booked ? `${bal.booked} ileri tarihli rezervasyonun var.` : "Derse geldiğin her seferde 1 ders düşer."}</div>
+          </div>
+        </section>
+      )}
 
       <section className="grid grid-cols-2 gap-3">
         <div className="card">
@@ -116,6 +132,7 @@ export default async function MemberPage({ searchParams }: { searchParams: Promi
           )}
         </div>
       </section>
+      </div>
 
       <LiveNotifications initial={notifs} userId={user.id} />
 

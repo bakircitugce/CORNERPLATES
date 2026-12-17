@@ -242,8 +242,13 @@ export async function createMemberAuto(_prev: Cred | null, fd: FormData): Promis
   const password = typed || genPassword();
   const fee = fd.has("monthly_fee") && (await isFinanceUnlocked()) ? parseNum(s(fd, "monthly_fee")) : null;
   const { id, error } = await createMemberAccount(full_name, phone, password, fee);
-  done();
   if (error || !id) return { ok: false, error: error ?? "Üye oluşturulamadı" };
+  const lessons = Math.round(parseNum(s(fd, "lessons")) ?? 0);
+  if (lessons > 0) {
+    const { supabase } = await requireAdmin();
+    await supabase.from("lesson_packages").insert({ member_id: id, lessons, starts_on: istanbulDate() });
+  }
+  done();
   return { ok: true, id, name: full_name, phone, password };
 }
 
@@ -386,6 +391,30 @@ export async function createShareLink(fd: FormData) {
   back(fd.get("_back"), "ok", "Gelişim raporu linki hazır — WhatsApp ile gönderebilirsin");
 }
 
+// ======================= DERS PAKETİ =======================
+
+export async function addPackage(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  const lessons = Math.round(parseNum(s(fd, "lessons")) ?? 0);
+  if (lessons < 1) back(fd.get("_back"), "err", "Ders sayısı girin (örn. 8)");
+  const { error } = await supabase.from("lesson_packages").insert({
+    member_id: s(fd, "member_id"),
+    lessons,
+    starts_on: s(fd, "starts_on") || istanbulDate(),
+    note: s(fd, "note") || null,
+  });
+  done();
+  if (error) back(fd.get("_back"), "err", error.message);
+  back(fd.get("_back"), "ok", `${lessons} derslik paket tanımlandı`);
+}
+
+export async function deletePackage(fd: FormData) {
+  const { supabase } = await requireAdmin();
+  await supabase.from("lesson_packages").delete().eq("id", s(fd, "id"));
+  done();
+  back(fd.get("_back"), "ok", "Paket silindi");
+}
+
 // ======================= KAZANÇ ŞİFRESİ =======================
 
 export async function unlockFinance(fd: FormData) {
@@ -408,6 +437,7 @@ const ALIASES: Record<string, string[]> = {
   phone: ["telefon", "tel", "gsm", "cep", "ceptelefonu", "telefonno", "phone"],
   password: ["sifre", "parola", "password"],
   monthly_fee: ["aylikucret", "ucret", "aidat", "uyelikucreti"],
+  lessons: ["derssayisi", "ders", "paket", "dershakki", "kalanders"],
   notes: ["notlar", "aciklama"],
   date: ["tarih", "olcumtarihi", "odemetarihi", "date"],
   weight_kg: ["kilo", "agirlik", "kg", "weight"],
@@ -461,7 +491,7 @@ export async function importData(kind: "members" | "measurements" | "payments", 
 
   if (kind === "members") {
     for (const [i, raw] of rows.entries()) {
-      const r = mapRow(raw, ["full_name", "phone", "password", "monthly_fee", "notes"]);
+      const r = mapRow(raw, ["full_name", "phone", "password", "monthly_fee", "notes", "lessons"]);
       const line = `Satır ${i + 2}`;
       const name = String(r.full_name ?? "").trim();
       const phone = normalizePhone(String(r.phone ?? ""));
@@ -478,6 +508,8 @@ export async function importData(kind: "members" | "measurements" | "payments", 
       else {
         ok++;
         creds.push({ name, phone, password: pw });
+        const ls = Math.round(parseNum(r.lessons) ?? 0);
+        if (ls > 0) await supabase.from("lesson_packages").insert({ member_id: res.id!, lessons: ls, starts_on: istanbulDate() });
         byPhone.set(phone, res.id!);
         if (r.notes) await supabase.from("profiles").update({ notes: String(r.notes) }).eq("id", res.id!);
       }

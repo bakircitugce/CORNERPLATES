@@ -3,6 +3,7 @@ import { Back } from "@/components/Back";
 import { CountUp, Tilt } from "@/components/fx";
 import { Flash, Submit } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth";
+import { LOW_CREDIT, loadBalances } from "@/lib/credits";
 import { MAX_ABSENCES, MAX_MAKEUPS, dayRange, fmtDayLong, istanbulDate, monthKey, monthLabel, monthRange } from "@/lib/utils";
 import { changeMyPassword, deleteNotification, sendAnnouncement } from "./actions";
 
@@ -34,6 +35,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     supabase.from("notifications").select("id, title, body, created_at").order("created_at", { ascending: false }).limit(4),
   ]);
 
+  const bals = await loadBalances(supabase);
   const todaySlots = (todayRes.data ?? []) as any[];
   const cap = todaySlots.reduce((a, s) => a + s.capacity, 0);
   const booked = todaySlots.reduce((a, s) => a + (s.bookings ?? []).filter((b: any) => b.status === "booked").length, 0);
@@ -53,6 +55,8 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const makeupTakers = active.filter((m) => g(m.id).makeup > 0);
   const makeupFull = active.filter((m) => g(m.id).makeup >= MAX_MAKEUPS);
   const absFull = active.filter((m) => g(m.id).absent >= MAX_ABSENCES);
+  const creditLow = active.filter((m) => bals.has(m.id) && bals.get(m.id)!.remaining <= LOW_CREDIT).sort((a, b) => bals.get(a.id)!.remaining - bals.get(b.id)!.remaining);
+  const noPackage = active.filter((m) => !bals.has(m.id));
   const totalAbs = active.reduce((a, m) => a + g(m.id).absent, 0);
   const totalMakeup = active.reduce((a, m) => a + g(m.id).makeup, 0);
 
@@ -101,6 +105,19 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       </section>
 
       {/* UYARILAR */}
+      {(creditLow.length > 0 || noPackage.length > 0) && (
+        <section className="reveal rounded-3xl border border-clay/30 bg-white p-5">
+          <div className="font-bold">🎟 Ders paketi uyarıları</div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {creditLow.map((m) => {
+              const r = bals.get(m.id)!.remaining;
+              return <Link key={m.id} href={`/admin/uyeler/${m.id}`} className={`badge px-3 py-1 ${r <= 0 ? "warn-pulse bg-red-100 text-red-700" : "bg-amber-100 text-amber-800"}`}>{m.full_name} · {r <= 0 ? "paket bitti" : `${r} ders kaldı`}</Link>;
+            })}
+            {noPackage.map((m) => <Link key={m.id} href={`/admin/uyeler/${m.id}`} className="badge bg-black/5 px-3 py-1 text-black/55">{m.full_name} · paket yok</Link>)}
+          </div>
+        </section>
+      )}
+
       {(makeupFull.length > 0 || absFull.length > 0) && (
         <section className="grid gap-3 md:grid-cols-2">
           {makeupFull.length > 0 && (
@@ -163,6 +180,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
               <li key={m.id} className="reveal flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-black/5 bg-white px-4 py-3 transition hover:-translate-y-0.5 hover:shadow-md" style={{ ["--i" as any]: i }}>
                 <Link href={`/admin/uyeler/${m.id}`} className="text-lg font-semibold hover:text-clay">{m.full_name}</Link>
                 <div className="flex flex-wrap gap-1.5">
+                  {bals.get(m.id) && <span className={`badge px-3 py-1 ${bals.get(m.id)!.remaining <= 0 ? "bg-red-100 text-red-700" : bals.get(m.id)!.remaining <= LOW_CREDIT ? "bg-amber-100 text-amber-800" : "bg-sage/15 text-sage"}`}>🎟 Kalan: {Math.max(0, bals.get(m.id)!.remaining)}/{bals.get(m.id)!.total}</span>}
                   <span className="badge bg-sage/10 px-3 py-1 text-sage">Geldi: {v.present}</span>
                   <span className={`badge px-3 py-1 ${absTone}`}>Devamsızlık: {v.absent}/{MAX_ABSENCES}</span>
                   <span className={`badge px-3 py-1 ${mkTone}`}>Kullanılan Telafi: {v.makeup}/{MAX_MAKEUPS}</span>
@@ -177,7 +195,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
 
       <section className="grid gap-3 md:grid-cols-3">
         <Link href="/admin/kazanc" className="reveal">
-          <Tilt className="h-full" style={{ background: "linear-gradient(135deg,#24211d,#3a332b)", color: "#fff" }}>
+          <Tilt className="h-full" style={{ background: "linear-gradient(135deg,#1F1B2E,#3a332b)", color: "#fff" }}>
             <div className="text-4xl">🔒</div>
             <div className="mt-2 text-xl font-bold">Aylık kazanç & fiyatlar</div>
             <p className="text-sm text-white/60">Ek şifre ile görüntülenir</p>
